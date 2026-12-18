@@ -83,12 +83,6 @@
   td b{font-weight:700}
   .quote{color:#4b3fa6;background:#f5f2ff;border-radius:6px;padding:1px 6px}
   .rline{display:inline-block;margin-top:4px;color:#3b3648;font-size:14px}
-  .anslist{margin:6px 0}
-  .ansrow{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
-  .ansrow:last-child{border-bottom:none}
-  .ansrow .an{flex:none;width:26px;height:26px;border-radius:50%;background:#f1ecff;color:var(--accent);font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;margin-top:1px}
-  .ansrow b{font-size:14.5px;display:block}
-  .ansrow p{font-size:13px;color:var(--muted);margin:2px 0 0;line-height:1.55}
   .sec{margin-top:30px}
   .hero{text-align:left}
   .hero h1{font-size:clamp(27px,7.6vw,34px);margin:2px 0 6px}
@@ -689,22 +683,13 @@ function renderResult(){
     '</tbody></table></div>';
 
   // 5
-  function ansText(id){
-    const a = answers[id]; if(!a) return "（这题没答）";
-    if(a.key === "E") return a.text ? ("你自己写的：" + a.text) : "以上都不太像我";
-    return "第 " + id + " 题选「" + a.text + "」";
-  }
   const heal1 = pickFrom(EXTRA[t1].heal, sd), heal2 = pickFrom(EXTRA[t2].heal, sd+1);
   const drain1 = pickFrom(EXTRA[t1].drain, sd), drain2 = pickFrom(EXTRA[t2].drain, sd+1);
   const rhythm1 = pickFrom(EXTRA[t1].rhythm, sd);
   h += '<div class="sec"><h2>5. 你的电量说明书</h2>'+
-    '<p><b>🔋 充电（做这些事你会回血）</b></p><ul class="list-plain">'+
-    '<li>'+esc(ansText(5))+'<span class="muted"> —— 这类事做完你精神是满的，多给自己安排点</span></li>'+
-    '<li>'+esc(heal1)+'</li><li>'+esc(heal2)+'</li></ul>'+
-    '<p style="margin-top:12px"><b>🪫 掉电（这些事最耗你）</b></p><ul class="list-plain">'+
-    '<li>'+esc(ansText(6))+'<span class="muted"> —— 你自己挑的答案，准没跑</span></li>'+
-    '<li>'+esc(drain1)+'</li><li>'+esc(drain2)+'</li></ul>'+
-    '<p style="margin-top:12px">⏱ <b>节奏：</b>'+esc(rhythm1)+'</p></div>';
+    '<p>🔋 <b>充电：</b>'+esc(heal1)+'；'+esc(heal2)+'</p>'+
+    '<p>🪫 <b>掉电：</b>'+esc(drain1)+'；'+esc(drain2)+'</p>'+
+    '<p>⏱ <b>节奏：</b>'+esc(rhythm1)+'</p></div>';
 
   // 6
   const tr = [pickFrom(TRACKS[t1], sd), pickFrom(TRACKS[t2], sd+1), pickFrom(TRACKS[t3], sd+2)];
@@ -715,18 +700,7 @@ function renderResult(){
   });
   h += '</tbody></table></div>';
 
-  // 7 · 你的每个选择在说什么
-  h += '<div class="sec"><h2>7. 你的 12 个选择在说什么</h2><div class="anslist">';
-  QS.forEach(function(q){
-    const a = answers[q.id]; if(!a) return;
-    let label, read;
-    if(a.key === "E"){ label = a.text ? ("自己写：" + a.text) : "以上都不太像我"; read = a.text ? "这是你自己补的一句——比选项更贴近你。" : "四个都不像你——你不想被框住，这本身也是一种答案。"; }
-    else { const o = q.opts.filter(function(x){return x.k===a.key;})[0]; label = o.t; read = o.r || ""; }
-    h += '<div class="ansrow"><span class="an">'+q.id+'</span><div><b>'+esc(label)+'</b><p>'+esc(read)+'</p></div></div>';
-  });
-  h += '</div></div>';
-
-  // 8 · 附赠趣味标签
+  // 7 · 附赠趣味标签
   const an = animalTag(), tt = tempTag();
   h += '<div class="sec"><h2>🎁 附赠：你的三个趣味标签</h2>'+
     '<div class="fungrid">'+
@@ -736,7 +710,7 @@ function renderResult(){
     '</div>'+
     '<p class="muted small">三个小标签都来自你的选项，纯属好玩，别当真——截图发给朋友刚好。</p></div>';
 
-  h += '<div class="footnote"><b>v0.8</b> ｜ 文中人物只是趣味类比，不代表你本人，也不是说你跟他们一样厉害。本报告基于 13 道选择题（12 题测评 + 1 题趣味）按规则生成，置信度：中；仅供娱乐与自我成长参考，不构成心理 / 医学诊断。想更细一点？点下面“复制答案 + 提示词”，贴给任意大模型再跑一版。</div>';
+  h += '<div class="footnote"><b>v0.9</b> ｜ 文中人物只是趣味类比，不代表你本人，也不是说你跟他们一样厉害。本报告基于 13 道选择题（12 题测评 + 1 题趣味）按规则生成，置信度：中；仅供娱乐与自我成长参考，不构成心理 / 医学诊断。想更细一点？点下面“复制答案 + 提示词”，贴给任意大模型再跑一版。</div>';
   h += '<div class="actions no-print">'+
     '<button class="btn btn-primary" id="copyAll">复制答案 + 提示词（去大模型精修）</button>'+
     '<button class="btn btn-ghost" id="printBtn">打印 / 存 PDF</button>'+
@@ -754,7 +728,7 @@ function renderResult(){
       else t += "第 "+q.id+" 题："+a.key+" "+a.text+"\n";
     });
     t += "\n请按下面要求为我写一份《天赋使用说明书》（中文，轻松点、口语化、通俗易懂）：\n"+
-      "你是隐藏天赋测评分析师。只根据我的答案，写 800–1200 字，6 段结构：1 一句话先说我 2 我身上最明显的 3 个点 3 六维天赋雷达(语言表达/逻辑拆解/共情洞察/创造想象/执行落地/审美氛围，各 1–10 分，至少 2 维 ≤6) 4 别人容易误会我的地方 5 我的电量说明书 6 我适合往哪走（各配一个可以马上做的第一步）。再加两段：①「我的 12 个选择在说什么」——逐条解读我每道题的选项（一句一条）；②「附赠：我的三个趣味标签」：动物人格 / 社交电量 / 浓淡属性，各配一句话。\n"+
+      "你是隐藏天赋测评分析师。只根据我的答案，写 800–1200 字，6 段结构：1 一句话先说我 2 我身上最明显的 3 个点 3 六维天赋雷达(语言表达/逻辑拆解/共情洞察/创造想象/执行落地/审美氛围，各 1–10 分，至少 2 维 ≤6) 4 别人容易误会我的地方 5 我的电量说明书 6 我适合往哪走（各配一个可以马上做的第一步）。最后另加一小段「附赠：我的三个趣味标签」：动物人格 / 社交电量 / 浓淡属性，各配一句话。\n"+
       "硬规则：每条结论必须引用我的第 N 题答案作证据；禁止“你有时外向有时内向”这类对谁都能用的空话；禁止诊断、命理、前世、运势、最准等字样；不写“未来30天实验”和“怎么跟我相处”；正文每段不超过 4 行；结尾注明“仅供娱乐与自我成长参考，不构成心理/医学诊断”。";
     copyText(t);
   };
