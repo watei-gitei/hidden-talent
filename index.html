@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>隐藏天赋测评 · AI 深度分析报告</title>
+<style>
+  :root{
+    --paper:#faf8f4; --ink:#1d1b24; --muted:#6b6675; --line:#e9e3d9;
+    --accent:#6d4aff; --accent2:#ff7a59; --card:#ffffff;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    background:
+      radial-gradient(1200px 600px at 85% -10%, rgba(109,74,255,.16), transparent 60%),
+      radial-gradient(900px 500px at -10% 20%, rgba(255,122,89,.14), transparent 60%),
+      var(--paper);
+    color:var(--ink); line-height:1.7; -webkit-font-smoothing:antialiased; min-height:100vh;
+  }
+  .wrap{max-width:720px;margin:0 auto;padding:26px 16px 70px}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:24px;
+    padding:30px 24px;box-shadow:0 14px 50px rgba(20,16,50,.07);
+  }
+  .fade{animation:fade .3s ease both}
+  @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .kicker{font-size:12px;letter-spacing:.14em;color:var(--accent);font-weight:700;margin:0 0 10px;text-transform:uppercase}
+  h1{font-size:30px;line-height:1.28;margin:0 0 10px;letter-spacing:-.5px}
+  h2{font-size:19px;margin:0 0 12px;letter-spacing:-.2px}
+  p{margin:8px 0}
+  .muted{color:var(--muted)}
+  .small{font-size:13px}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    border:none;border-radius:14px;padding:14px 22px;font-size:16px;font-weight:600;
+    cursor:pointer;transition:.18s;font-family:inherit;
+  }
+  .btn-primary{background:linear-gradient(135deg,var(--accent),#8e6bff);color:#fff;box-shadow:0 10px 24px rgba(109,74,255,.3)}
+  .btn-primary:hover{transform:translateY(-1px)}
+  .btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+  .btn-ghost:hover{background:#f4f0e8}
+  .tag{display:inline-block;padding:4px 11px;border-radius:999px;background:#f1ecff;color:#5a3fe0;font-size:13px;font-weight:600;margin:0 6px 6px 0}
+  .tag.warm{background:#fff0ea;color:#d85a33}
+  .tag.green{background:#eaf7ee;color:#1e8a4a}
+  .progress{height:7px;background:#ece7dd;border-radius:99px;overflow:hidden;margin-bottom:20px}
+  .progress i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0;transition:width .28s}
+  .qnum{font-size:12px;letter-spacing:.12em;color:var(--muted);font-weight:700;display:flex;justify-content:space-between}
+  .qtitle{font-size:22px;font-weight:700;margin:10px 0 18px;letter-spacing:-.2px;line-height:1.45}
+  .opt{
+    display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;background:#fff;
+    border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;font-size:16px;margin:10px 0;
+    cursor:pointer;transition:.15s;font-family:inherit;color:var(--ink);line-height:1.5;
+  }
+  .opt:hover{border-color:var(--accent);background:#faf7ff;transform:translateY(-1px)}
+  .opt .k{
+    flex:none;width:26px;height:26px;border-radius:50%;background:#f3eefe;color:var(--accent);
+    display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;margin-top:1px;
+  }
+  .opt.custom{border-style:dashed;color:var(--muted)}
+  .opt.custom .k{background:#f3f1ec;color:var(--muted);font-size:14px}
+  .opt.sel{border-color:var(--accent);background:#f7f4ff}
+  textarea{
+    width:100%;border:1.5px solid var(--line);border-radius:14px;padding:13px 15px;font-size:16px;
+    font-family:inherit;resize:vertical;min-height:90px;background:#fff;color:var(--ink);
+  }
+  textarea:focus{outline:2px solid rgba(109,74,255,.25);border-color:var(--accent)}
+  .nav{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:10px}
+  .radar{display:block;margin:6px auto 4px;max-width:100%}
+  .bars{margin:14px 0 8px}
+  .brow{display:flex;align-items:center;gap:10px;margin:9px 0}
+  .brow .bn{width:88px;flex:none;font-size:14px;font-weight:600;white-space:nowrap}
+  .brow .bn em{font-style:normal;font-size:11px;color:#fff;background:var(--accent);border-radius:999px;padding:1px 6px;margin-left:2px;vertical-align:2px}
+  .brow .bbar{flex:1;height:10px;background:#efeae0;border-radius:99px;overflow:hidden}
+  .brow .bbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#a79bff,#6d4aff)}
+  .brow.top .bbar i{background:linear-gradient(90deg,#8c6bff,#ff7a59)}
+  .brow .bv{width:34px;text-align:right;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums}
+  table{width:100%;border-collapse:collapse;font-size:14.5px;margin:8px 0}
+  th,td{text-align:left;padding:9px 7px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:12.5px;color:var(--muted);font-weight:700;white-space:nowrap}
+  td b{font-weight:700}
+  .quote{color:#4b3fa6;background:#f5f2ff;border-radius:6px;padding:1px 6px}
+  .sec{margin-top:30px}
+  .hero{text-align:left}
+  .hero h1{font-size:34px;margin:2px 0 6px}
+  .hero .lead{font-size:16px;color:#3b3648;margin-top:12px}
+  .divider{height:1px;background:var(--line);margin:22px 0}
+  .figline{font-size:13px;color:var(--muted);margin:2px 0 0}
+  .persona-fig{font-size:16px;color:var(--accent);font-weight:800;letter-spacing:.5px;margin:2px 0 4px}
+  .battery{display:flex;gap:10px;align-items:flex-start;background:#f7f4ff;border:1px solid #e6ddff;border-radius:14px;padding:12px 14px;margin-top:14px;font-size:15px}
+  .battery .ico{font-size:20px;line-height:1.2}
+  .footnote{font-size:12px;color:var(--muted);margin-top:26px;border-top:1px dashed var(--line);padding-top:14px}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1d1b24;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:99}
+  .toast.show{opacity:1}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+  .pill-row{margin:12px 0 0}
+  .list-plain{margin:6px 0;padding-left:20px}
+  .list-plain li{margin:5px 0}
+  .fungrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0}
+  .fun{border:1px solid var(--line);border-radius:16px;padding:12px 12px 13px;background:#fcfbf8}
+  .fun .fi{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.02em}
+  .fun b{display:block;font-size:15.5px;margin:5px 0 4px;letter-spacing:-.2px}
+  .fun p{font-size:12.5px;color:var(--muted);margin:0;line-height:1.6}
+  @media (max-width:560px){.fungrid{grid-template-columns:1fr}}
+  @media print{
+    body{background:#fff}
+    .no-print{display:none !important}
+    .card{box-shadow:none;border:none;padding:0}
+  }
+  @media (max-width:480px){
+    .card{padding:24px 18px;border-radius:20px}
+    h1{font-size:26px}
+    .hero h1{font-size:29px}
+    .qtitle{font-size:20px}
+    .opt{font-size:15.5px;padding:13px 14px}
+    table{font-size:13.5px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap"><div id="app" class="card"></div></div>
+<div id="toast" class="toast"></div>
+<script>
+(function(){
+"use strict";
+
+/* ============ 题目（v0.2：全部 A–D 选择，E = 自己写，选填） ============ */
+const QS = [
+  {id:1,title:"周五晚上突然空出 4 小时，没人找你，你最想干的是？",opts:[
+    {k:"A",t:"研究一个“没什么用”的东西",w:{"逻辑拆解":2,"创造想象":2}},
+    {k:"B",t:"找朋友吃饭 / 聊天",w:{"共情洞察":2,"语言表达":1}},
+    {k:"C",t:"把攒着的内容一口气看完",w:{"创造想象":1,"审美氛围":1}},
+    {k:"D",t:"收拾房间 / 把这周的事理一理",w:{"执行落地":2}}
+  ]},
+  {id:2,title:"16 岁以前，哪件事没人催你也能做很久？",opts:[
+    {k:"A",t:"画画、写东西、编故事",w:{"创造想象":2,"审美氛围":1}},
+    {k:"B",t:"拆东西、拼装、琢磨原理",w:{"逻辑拆解":2}},
+    {k:"C",t:"张罗人一起玩、当中间人",w:{"共情洞察":2,"语言表达":1}},
+    {k:"D",t:"整理、收集、把一件小事做到完美",w:{"执行落地":2,"审美氛围":1}}
+  ]},
+  {id:3,title:"别人最常说你“太 ______”？",opts:[
+    {k:"A",t:"太敏感、想太多",w:{"共情洞察":2}},
+    {k:"B",t:"太较真、认死理",w:{"逻辑拆解":2}},
+    {k:"C",t:"太能想、不落地",w:{"创造想象":2}},
+    {k:"D",t:"太要强、太拼",w:{"执行落地":2}}
+  ]},
+  {id:4,title:"哪件事别人觉得难，你觉得“这还要学吗”？",opts:[
+    {k:"A",t:"把一件事讲明白",w:{"语言表达":2}},
+    {k:"B",t:"把一团乱的事理清楚",w:{"逻辑拆解":2}},
+    {k:"C",t:"看懂别人的心情、把人劝好",w:{"共情洞察":2}},
+    {k:"D",t:"想出新点子 / 做出好看的东西",w:{"创造想象":2,"审美氛围":1}}
+  ]},
+  {id:5,title:"哪件事做完身体累，但精神特别亢奋？",opts:[
+    {k:"A",t:"写完一个东西，或把一件事讲明白了",w:{"语言表达":2,"创造想象":1}},
+    {k:"B",t:"解出一个难题，或搞懂一个原理",w:{"逻辑拆解":2}},
+    {k:"C",t:"帮朋友想通了，被人需要",w:{"共情洞察":2}},
+    {k:"D",t:"把一个东西做出来、把项目搞定",w:{"执行落地":2}}
+  ]},
+  {id:6,title:"哪件事你做得还不错，但每次做完都被“抽干”？",opts:[
+    {k:"A",t:"应酬、饭局、跟不熟的人寒暄",w:{}},
+    {k:"B",t:"填表、核对、重复性的活",w:{}},
+    {k:"C",t:"一个人待很久、没人说话",w:{}},
+    {k:"D",t:"照别人的安排做、没一点发挥空间",w:{}}
+  ]},
+  {id:7,title:"你曾经特别羡慕 / 嫉妒过谁？最羡慕他哪一点？",opts:[
+    {k:"A",t:"会说话、能把人打动",w:{"语言表达":2}},
+    {k:"B",t:"脑子快、一眼看穿问题",w:{"逻辑拆解":2}},
+    {k:"C",t:"很懂人、让人相处起来很舒服",w:{"共情洞察":2}},
+    {k:"D",t:"敢想敢做、点子特别多",w:{"创造想象":2,"执行落地":1}}
+  ]},
+  {id:8,title:"在群里或工作中，你通常自动承担什么角色？",opts:[
+    {k:"A",t:"出主意",w:{"创造想象":2,"语言表达":1}},
+    {k:"B",t:"收尾、把事情落地",w:{"执行落地":2}},
+    {k:"C",t:"调停关系、当和事佬",w:{"共情洞察":2,"语言表达":1}},
+    {k:"D",t:"看全局、找漏洞",w:{"逻辑拆解":2}}
+  ]},
+  {id:9,title:"拿到一个新任务，你的第一反应是？",opts:[
+    {k:"A",t:"先做再说",w:{"执行落地":2}},
+    {k:"B",t:"先查资料、搞懂原理",w:{"逻辑拆解":2}},
+    {k:"C",t:"先问人、问问大家怎么想",w:{"共情洞察":2}},
+    {k:"D",t:"先画框架、列步骤",w:{"逻辑拆解":1,"创造想象":1}}
+  ]},
+  {id:10,title:"什么环境最容易让你“没电”？",opts:[
+    {k:"A",t:"太吵、人太多",w:{"共情洞察":1,"审美氛围":1}},
+    {k:"B",t:"天天重复、一点变化都没有",w:{"创造想象":2}},
+    {k:"C",t:"被管着、什么都要按规矩来",w:{"创造想象":1,"执行落地":1}},
+    {k:"D",t:"要一直应付人际、看人脸色",w:{"逻辑拆解":1}}
+  ]},
+  {id:11,title:"什么反馈最能让你有动力？",opts:[
+    {k:"A",t:"别人夸我、认可我",w:{"共情洞察":1,"审美氛围":1}},
+    {k:"B",t:"数字 / 结果变好了",w:{"逻辑拆解":1,"执行落地":1}},
+    {k:"C",t:"我做的东西真的被人用上了",w:{"执行落地":2}},
+    {k:"D",t:"我感觉自己在变强",w:{"逻辑拆解":1,"创造想象":1}}
+  ]},
+  {id:12,title:"如果未来一年只能深入一件事，你会选？",opts:[
+    {k:"A",t:"学一门能直接变现的手艺",w:{"执行落地":2}},
+    {k:"B",t:"做一个自己的账号 / 内容",w:{"语言表达":2,"创造想象":1}},
+    {k:"C",t:"研究 AI、把技术底子补上",w:{"逻辑拆解":2}},
+    {k:"D",t:"做一个自己的小产品 / 接单赚外快",w:{"创造想象":1,"执行落地":1}}
+  ]},
+  {id:13,fun:true,title:"最后一题（纯好玩）：凭直觉，选一个最像你的",opts:[
+    {k:"A",t:"猫",w:{"审美氛围":2,"创造想象":1}},
+    {k:"B",t:"狗",w:{"共情洞察":2}},
+    {k:"C",t:"狐",w:{"逻辑拆解":2,"创造想象":1}},
+    {k:"D",t:"鲸",w:{"共情洞察":1,"逻辑拆解":1,"审美氛围":1}}
+  ]}
+];
+
+/* ============ 文案库（v0.3：轻松口语版） ============ */
+const D = {
+"共情洞察":{
+  short:"情绪雷达",
+  desc:"你像自带一台“情绪雷达”：别人一个眼神、一句语气，你就知道他今天顺不顺。谁心情不好，通常是你先发现。",
+  ext:"所以朋友有事爱找你，你也容易想多、跟着难受——这不是玻璃心，是你的雷达太灵，收的台比别人多。",
+  say:"“你是不是太敏感了？”",truth:"不是玻璃心，是接收器太灵",good:"需要信任、要把话聊开的场合",bad:"只盯数字、没人管感受的地方：你会替所有人累",
+  heal:"跟一个具体的人聊透一次；把心里的事吐出来（写或说都行）",drain:"没人回的群消息；长期当别人的情绪垃圾桶",rhythm:"半天见人、半天独处——别把社交排满一整天",
+  t1:{n:"用户研究 / 客户成功 / 咨询",why:"客户嘴上说的和心里想的，你能听出区别",first:"这周找 1 个朋友聊 20 分钟，只听不劝"},
+  t2:{n:"内容 / 访谈 / 播客",why:"你一开口，听众会觉得“这说的不就是我吗”",first:"录一条 3 分钟语音，讲一件你帮别人想通的事"},
+  manual:"把“读懂人”的活儿交给她，她会替你把没说出口的那部分补上。"
+},
+"逻辑拆解":{
+  short:"人形显微镜",
+  desc:"一堆乱七八糟的事到你手里，你会自动开始分类、找原因、揪漏洞——把“说不清”变成“讲得清”。",
+  ext:"所以你八成受不了“大家都这么做”，一被追问就忍不住反问回去。偶尔显得有点较真，但团队真出问题时，第一个发现的多半是你。",
+  say:"“你是不是太较真了？”",truth:"不是扫兴，是比别人先看到了漏洞",good:"要做决定、找问题、立规矩的场合",bad:"只讲人情、不许提问题的环境：你会憋出内伤",
+  heal:"把一个复杂问题想明白、写下来；解一道难题",drain:"拍脑袋的决定；开两小时没结论的会",rhythm:"最费脑子的活放上午，下午做不用动脑的收尾",
+  t1:{n:"数据分析 / 产品 / 策略",why:"别人看热闹，你看门道；问题到你手里能拆成零件",first:"挑一个你熟悉的小问题，写 3 条原因 + 3 条办法"},
+  t2:{n:"技术 / 工程方向",why:"“把事情理清楚”当饭吃，正好补齐你的技术底子",first:"用 AI 把一个手工流程自动化一遍，记下省了多少分钟"},
+  manual:"交给她一个“想不清楚”的问题，她会还你一张清清楚楚的图。"
+},
+"创造想象":{
+  short:"脑洞发射器",
+  desc:"你脑子里“如果……会怎样”根本停不下来，还爱把完全不搭边的东西凑一块儿，常常冒出别人想不到的角度。",
+  ext:"所以你收藏夹里可能躺着一堆“以后要做”的点子，一半还没动——起头靠兴趣，收尾靠有人催。承认吧，是不是？",
+  say:"“你是不是想太多了？”",truth:"不是不落地，是在给未来攒选项",good:"要新点子、新玩法的场合",bad:"天天重复、一点不许变通的工作：你会待不住",
+  heal:"听歌、看展、随便逛逛；把脑子里的点子倒出来",drain:"重复填表；一成不变的日程",rhythm:"先允许自己做 20 分钟“丑稿”，做完再谈好不好看",
+  t1:{n:"内容创作 / 策划 / 设计",why:"你的脑洞就是生产力，别人缺的就是这个",first:"这周把一个点子写成 1 页草稿发出去"},
+  t2:{n:"AI 应用 / 产品创新",why:"用 AI 把点子快速变成能看的东西，正是现在最值钱的能力",first:"用 AI 做一个小样，发给 3 个人看反应"},
+  manual:"给她一个“随便玩”的题目，她会给你一个没人想到的方向。"
+},
+"执行落地":{
+  short:"人形推进器",
+  desc:"你不靠一腔热血，靠把事拆小、排好、一件件做完。别人还在开会讨论，你已经动手了。",
+  ext:"所以你大概不太理解“这么简单的事怎么能拖三天”，还经常默默把别人的活也干了。辛苦了，但记得别全包。",
+  say:"“你是不是太闷 / 太强势了？”",truth:"不是强势，是看不得事情烂尾",good:"要有人收尾、把事做完的场合",bad:"光说不做、只开会不拍板的地方：你会被耗干",
+  heal:"打勾一件清单；把桌面 / 房间收干净",drain:"反复改需求；两小时没结论的会",rhythm:"把一天切成 2–3 件能做完的小事，做完一件歇一下",
+  t1:{n:"项目管理 / 运营 / 交付",why:"你是那种能把事“按点交出来”的人，哪个团队不缺？",first:"把下周要做的 3 件事写下来，标上“怎样算做完”"},
+  t2:{n:"技术实施 / 落地型岗位",why:"把方案真正落到现场，靠的就是你这种执行力",first:"把一件你熟悉的事写成 5 步流程，发给别人用"},
+  manual:"把“按时交出来”的活儿交给她，她不会让你在截止日抓狂。"
+},
+"审美氛围":{
+  short:"氛围感探测器",
+  desc:"东西好不好看、舒不舒服、对不对味，你一眼就有感觉，还能说出到底哪里不对劲。",
+  ext:"所以你大概率受不了“差不多就行”，还会为一个配色、一个标点纠结半天——别怀疑，这是品味在上班。",
+  say:"“你是不是太挑了？”",truth:"不是作，是对“质感”更敏感",good:"要做味道、体验、细节的场合",bad:"只赶速度、不讲完成度的地方：你会天天别扭",
+  heal:"布置桌面、完整听完一张专辑；看一部好片",drain:"丑的排版；又吵又没设计感的地方",rhythm:"留出打磨时间，也给每件事定一个“够好了”的截止线",
+  t1:{n:"设计 / 视觉 / 内容审美",why:"你做的东西“一眼不同”，这是 AI 一时半会儿替不了的品味",first:"挑 3 个你喜欢的作品，各写一句“它好在哪”"},
+  t2:{n:"品牌 / 新媒体",why:"你能把普通的东西做出氛围，让人愿意停下来",first:"给一个普通物件拍 / 写一条有氛围的小内容"},
+  manual:"需要“一眼好看”的时候找她，她能说出你为啥觉得别扭。"
+},
+"语言表达":{
+  short:"人形翻译机",
+  desc:"你能在脑子里自动把话排好顺序，一句话讲清别人三页纸的事——别人听完还得说“哦，原来是这样”。",
+  ext:"所以你大概帮人总结过、讲过道理，也被夸过“你不去当老师可惜了”。不过小心：不是每个人都想听你讲清楚。",
+  say:"“你是不是太爱总结了？”",truth:"不是好为人师，只是忍不住想把话说清楚",good:"要解释、培训、写明白的场合",bad:"没人听你说话、只管照做的环境：你会憋得慌",
+  heal:"写完一段自己满意的话；给朋友讲明白一件事",drain:"写自己都不想看的套话；没人听的会",rhythm:"上午写、下午讲——别把两件事挤在同一小时",
+  t1:{n:"内容 / 讲师 / 知识型工作",why:"把复杂讲明白就是你的饭碗，会讲的人越来越值钱",first:"把一个你会的知识写成 300 字小教程"},
+  t2:{n:"运营 / 市场",why:"用“人话”把产品讲给用户，是你自带的转化力",first:"给你熟悉的一个产品写 3 条人话卖点"},
+  manual:"把“把事情讲清楚”的活儿交给她，她能把你最乱的那段话理顺。"
+}
+};
+
+const PERSONA = {
+"共情洞察|语言表达":["人群里的翻译官",["敏感","会讲","不争"]],
+"共情洞察|创造想象":["把感受写成故事的人",["细腻","会编","柔软"]],
+"共情洞察|执行落地":["让人安心的那个队友",["可靠","懂人","稳"]],
+"共情洞察|逻辑拆解":["冷静的读心者",["敏锐","冷静","清醒"]],
+"共情洞察|审美氛围":["感受世界的雷达",["敏锐","温柔","仔细"]],
+"逻辑拆解|创造想象":["脑洞很大的拆解师",["好奇","较真","有想法"]],
+"逻辑拆解|执行落地":["把乱麻理成线的工程师",["冷静","有条理","高效"]],
+"逻辑拆解|语言表达":["把复杂讲简单的人",["清楚","会写","有逻辑"]],
+"逻辑拆解|审美氛围":["秩序感的发现者",["干净","精确","讲究"]],
+"逻辑拆解|共情洞察":["冷静的读心者",["敏锐","冷静","清醒"]],
+"创造想象|审美氛围":["造梦的氛围师",["有想法","会挑","独特"]],
+"创造想象|语言表达":["把脑洞讲成故事的人",["有趣","会写","鬼才"]],
+"创造想象|执行落地":["把点子变成东西的造物者",["能想","能干","轴"]],
+"创造想象|逻辑拆解":["脑洞很大的拆解师",["好奇","较真","有想法"]],
+"创造想象|共情洞察":["把感受写成故事的人",["细腻","会编","柔软"]],
+"审美氛围|语言表达":["对世界有滤镜的讲述者",["挑剔","会写","温柔"]],
+"审美氛围|创造想象":["造梦的氛围师",["有想法","会挑","独特"]],
+"审美氛围|执行落地":["把日子过成作品的人",["讲究","能干","有品"]],
+"审美氛围|共情洞察":["感受世界的雷达",["敏锐","温柔","仔细"]],
+"审美氛围|逻辑拆解":["秩序感的发现者",["干净","精确","讲究"]],
+"语言表达|共情洞察":["人群里的翻译官",["敏感","会讲","不争"]],
+"语言表达|逻辑拆解":["把复杂讲简单的人",["清楚","会写","有逻辑"]],
+"语言表达|执行落地":["能把事讲明白的推进器",["可靠","会讲","能干"]],
+"语言表达|创造想象":["把脑洞讲成故事的人",["有趣","会写","鬼才"]],
+"语言表达|审美氛围":["对世界有滤镜的讲述者",["挑剔","会写","温柔"]],
+"执行落地|逻辑拆解":["把想法落地的推进器",["务实","有条理","靠谱"]],
+"执行落地|语言表达":["能把事讲明白的推进器",["可靠","会讲","能干"]],
+"执行落地|创造想象":["把点子变成东西的造物者",["能想","能干","轴"]],
+"执行落地|共情洞察":["让人安心的那个队友",["可靠","懂人","稳"]],
+"执行落地|审美氛围":["把日子过成作品的人",["讲究","能干","有品"]]
+};
+const DIMS = ["语言表达","逻辑拆解","共情洞察","创造想象","执行落地","审美氛围"];
+/* 历史人物类比池（娱乐用，仅作联想，不代表本人）—— 每维 5 位，中外汇编 */
+const FIG = {
+  "共情洞察":["曹雪芹","杜甫","南丁格尔","苏轼","简·奥斯汀"],
+  "逻辑拆解":["福尔摩斯","张衡","沈括","阿基米德","居里夫人"],
+  "创造想象":["达芬奇","李白","梵高","特斯拉","庄子"],
+  "执行落地":["爱迪生","张骞","王阳明","曾国藩","阿蒙森"],
+  "审美氛围":["莫奈","宋徽宗","王维","柴可夫斯基","李煜"],
+  "语言表达":["鲁迅","莎士比亚","马克·吐温","老舍","伏尔泰"]
+};
+
+/* ============ 状态 ============ */
+let step = 0;
+let customOpen = false;
+const answers = {}; // id -> {key, text}
+
+/* ============ 工具 ============ */
+function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c];});}
+function $(sel,root){return (root||document).querySelector(sel);}
+const app = $("#app");
+function toast(msg){
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._tm); t._tm = setTimeout(function(){t.classList.remove("show");},1600);
+}
+
+/* ============ 开场 ============ */
+function renderIntro(){
+  app.innerHTML = '<div class="fade">'+
+    '<p class="kicker">AI 深度分析报告 · 隐藏天赋测评</p>'+
+    '<h1>12 道题，<br>看看你藏着的那部分自己。</h1>'+
+    '<p class="muted">凭第一感觉选，没有对错，3 分钟做完。全部是选项，不用打字（想补充可以选 E）。</p>'+
+    '<div class="pill-row"><span class="tag">13 道选择题</span><span class="tag warm">6 维天赋雷达</span><span class="tag green">测完即出报告</span></div>'+
+    '<div style="height:16px"></div>'+
+    '<button class="btn btn-primary" id="start">开始测试 →</button>'+
+    '<p class="footnote">纯前端趣味测评：结论由你的选项按规则生成，仅供娱乐与自我成长参考，不构成心理 / 医学诊断。想要更细的版本，结果页可一键复制答案 + 提示词，去任意大模型再跑一遍。</p>'+
+    '</div>';
+  $("#start").onclick = function(){ step = 0; customOpen = false; renderQuiz(); };
+}
+
+/* ============ 答题 ============ */
+function renderQuiz(){
+  const q = QS[step];
+  const pct = Math.round(step / QS.length * 100);
+  let html = '<div class="fade">';
+  html += '<div class="progress"><i style="width:'+pct+'%"></i></div>'+
+    '<div class="qnum"><span>第 '+(step+1)+' / '+QS.length+' 题'+(q.fun?' · 趣味题':'')+'</span><span>'+(q.type===''?'':'单选题')+'</span></div>'+
+    '<div class="qtitle">'+esc(q.title)+'</div>';
+
+  q.opts.forEach(function(o){
+    const sel = answers[q.id] && answers[q.id].key===o.k;
+    html += '<button class="opt'+(sel?' sel':'')+'" data-k="'+esc(o.k)+'"><span class="k">'+esc(o.k)+'</span><span>'+esc(o.t)+'</span></button>';
+  });
+  // E 自定义
+  const eSel = answers[q.id] && answers[q.id].key==="E";
+  html += '<button class="opt custom'+(eSel?' sel':'')+'" data-k="E" id="eBtn"><span class="k">✎</span><span>以上都不太像我，我自己写（选填）</span></button>';
+  html += '<div id="eBox" style="display:'+(eSel?'block':'none')+'">'+
+    '<textarea id="eText" placeholder="用一两句话说说你的答案（不确定也可以直接点“下一题”）">'+esc(eSel&&answers[q.id].text?answers[q.id].text:"")+'</textarea>'+
+    '<div class="nav"><button class="btn btn-ghost" id="eBack">← 返回选项</button><button class="btn btn-primary" id="eNext">下一题 →</button></div>'+
+    '</div>';
+  html += '<div class="nav">'+(step>0?'<button class="btn btn-ghost" id="prev">← 上一题</button>':'<span></span>')+'<span class="muted small">选一个就好</span></div>';
+  html += '</div>';
+  app.innerHTML = html;
+
+  document.querySelectorAll(".opt").forEach(function(el){
+    el.onclick = function(){
+      const k = el.dataset.k;
+      if(k==="E"){
+        // 展开自定义输入框，不直接跳
+        document.querySelectorAll(".opt").forEach(function(x){x.classList.remove("sel");});
+        el.classList.add("sel");
+        $("#eBox").style.display = "block";
+        $("#eText").focus();
+        return;
+      }
+      answers[q.id] = {key:k, text: el.querySelector("span:last-child").textContent};
+      nextStep();
+    };
+  });
+  const eNext = $("#eNext");
+  if(eNext) eNext.onclick = function(){
+    const v = $("#eText").value.trim();
+    answers[q.id] = v ? {key:"E", text:v} : {key:"E", text:""};
+    nextStep();
+  };
+  const eBack = $("#eBack");
+  if(eBack) eBack.onclick = function(){
+    $("#eBox").style.display = "none";
+    document.querySelectorAll(".opt").forEach(function(x){x.classList.remove("sel");});
+    delete answers[q.id];
+  };
+  const prev = $("#prev");
+  if(prev) prev.onclick = function(){ step--; renderQuiz(); };
+  function nextStep(){ step++; if(step>=QS.length) renderResult(); else renderQuiz(); }
+  window.scrollTo(0,0);
+}
+
+/* ============ 计分 ============ */
+function compute(){
+  const raw = {}; DIMS.forEach(function(d){raw[d]=0;});
+  QS.forEach(function(q){
+    const a = answers[q.id]; if(!a) return;
+    if(a.key==="E") return; // 自写答案不计分，只做引用/证据
+    const o = q.opts.filter(function(x){return x.k===a.key;})[0];
+    if(o) Object.keys(o.w).forEach(function(k){ raw[k] += o.w[k]; });
+  });
+  const scores = {};
+  DIMS.forEach(function(d){ scores[d] = Math.max(2, Math.min(9.4, 3.2 + raw[d]*0.95)); });
+  const sorted = DIMS.slice().sort(function(a,b){return scores[a]-scores[b];});
+  for(let i=0;i<2;i++){
+    if(scores[sorted[i]] > 5.6 + i*0.3) scores[sorted[i]] = i===0?4.6:5.4;
+  }
+  const top = DIMS.slice().sort(function(a,b){return scores[b]-scores[a];});
+  return {scores:scores, top:top};
+}
+
+function seedOf(){
+  let n = 0;
+  QS.forEach(function(q){
+    const a = answers[q.id]; if(!a) return;
+    n += ((a.key||"E").charCodeAt(0))*(q.id+3) + (a.text ? a.text.length*7 : 0);
+  });
+  return n;
+}
+
+/* ============ 社交电量（蹭热点小彩蛋） ============ */
+function battery(){
+  let s = 50;
+  const k1 = answers[1] && answers[1].key, k10 = answers[10] && answers[10].key, k8 = answers[8] && answers[8].key;
+  if(k1==="B") s+=25; else if(k1==="A") s-=20; else if(k1==="C") s-=10; else if(k1==="D") s-=5;
+  if(k10==="A"||k10==="D") s-=20; else if(k10==="B"||k10==="C") s+=5;
+  if(k8==="C") s+=10;
+  if(s<=25) return {ico:"🪫",name:"比手机还快没电",text:"聚会一结束就想原地消失，独处一整天才能回血。"};
+  if(s<=45) return {ico:"🔋",name:"只对熟人快充",text:"陌生人面前省电，熟人局电量拉满。"};
+  if(s<=65) return {ico:"🔌",name:"刚刚好的续航",text:"能社交也能独处，看心情开关机。"};
+  return {ico:"🚀",name:"社交永动机",text:"人越多越来电，独处反而有点无聊。"};
+}
+
+const ANIMAL = {
+  "猫":{e:"🐱", text:"看起来高冷，熟了才知道你话多；自己的地盘自己说了算。"},
+  "狗":{e:"🐶", text:"热场子靠你，跟谁都能聊两句；对朋友是真的掏心掏肺。"},
+  "狐":{e:"🦊", text:"机灵、反应快，别人还在想第一步，你已经想到第三步了。"},
+  "鲸":{e:"🐳", text:"安静，但心里装得下很多事；偶尔需要浮上来透口气。"}
+};
+function animalTag(){
+  const a = answers[13]; if(!a) return {e:"🐾",name:"神秘动物",text:"这题你没答。"};
+  if(a.key==="E") return {e:"✨",name: a.text ? "你自己写的" : "自成一类", text: a.text ? ("你写的是：「"+a.text+"」") : "四个都不像你——那就不定义了，自成一类。"};
+  const x = ANIMAL[a.text] || ANIMAL["鲸"];
+  return {e:x.e, name:a.text, text:x.text};
+}
+function tempTag(){
+  let s = 0; const k = function(id){return answers[id] && answers[id].key;};
+  if(k(1)==="B") s+=2; else if(k(1)==="A") s-=1.5; else if(k(1)==="D") s-=0.5; else if(k(1)==="C") s-=0.5;
+  if(k(11)==="A") s+=1.5;
+  if(k(8)==="A"||k(8)==="C") s+=1;
+  if(k(10)==="A"||k(10)==="D") s-=1.5;
+  if(k(5)==="C") s+=0.5; if(k(7)==="A") s+=0.5;
+  if(s>=2) return {name:"浓人",text:"情绪浓、存在感强，开心和难过都写在脸上；热闹的场合你才来电。"};
+  if(s>=0.5) return {name:"微浓人",text:"大部分时候淡淡的，遇到对的人或对的事会突然很上头。"};
+  if(s>-1.5) return {name:"半浓半淡",text:"看场合开关：该热闹能热闹，该退场就退场。"};
+  return {name:"淡人",text:"情绪稳定、存在感低，什么都淡淡的，但心里门儿清。"};
+}
+
+/* ============ 雷达 SVG ============ */
+function radarSVG(scores){
+  const cx=150, cy=150, R=92;
+  const pt = function(i, r){
+    const ang = (-90 + i*60) * Math.PI/180;
+    return [cx + Math.cos(ang)*r, cy + Math.sin(ang)*r];
+  };
+  let s = '<svg class="radar" viewBox="0 0 300 300" width="300" height="300" role="img" aria-label="六维天赋雷达">';
+  [0.25,0.5,0.75,1].forEach(function(k){
+    let ps=[]; for(let i=0;i<6;i++){ ps.push(pt(i, R*k).map(function(v){return v.toFixed(1);}).join(",")); }
+    s += '<polygon points="'+ps.join(" ")+'" fill="none" stroke="#e9e3d8" stroke-width="1"/>';
+  });
+  for(let i=0;i<6;i++){
+    const p = pt(i,R);
+    s += '<line x1="'+cx+'" y1="'+cy+'" x2="'+p[0].toFixed(1)+'" y2="'+p[1].toFixed(1)+'" stroke="#e9e3d8" stroke-width="1"/>';
+  }
+  let ps=[];
+  for(let i=0;i<6;i++){
+    const v = Math.max(1, Math.min(10, scores[DIMS[i]]))/10;
+    const p = pt(i, R*v); ps.push(p[0].toFixed(1)+","+p[1].toFixed(1));
+  }
+  s += '<polygon points="'+ps.join(" ")+'" fill="rgba(109,74,255,.18)" stroke="#6d4aff" stroke-width="2" stroke-linejoin="round"/>';
+  for(let i=0;i<6;i++){
+    const v = Math.max(1, Math.min(10, scores[DIMS[i]]))/10;
+    const p = pt(i, R*v);
+    s += '<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="3" fill="#6d4aff"/>';
+  }
+  for(let i=0;i<6;i++){
+    const p = pt(i, R+24);
+    const anchor = i===0 ? "middle" : (i<3 ? "start" : (i===3 ? "middle" : "end"));
+    const dx = i===0?0:(i<3?4:-4); const dy = i===0?-2:(i===3?10:4);
+    s += '<text x="'+(p[0]+dx).toFixed(1)+'" y="'+(p[1]+dy).toFixed(1)+'" font-size="12" font-weight="600" fill="#4b4660" text-anchor="'+anchor+'">'+DIMS[i]+'</text>';
+  }
+  s += '</svg>';
+  return s;
+}
+
+/* ============ 证据引用 ============ */
+function ev(qid){
+  const q = QS.filter(function(x){return x.id===qid;})[0];
+  const a = answers[qid]; if(!a) return "";
+  if(a.key==="E"){
+    if(a.text) return '第 '+qid+' 题你写「'+a.text.slice(0,28)+(a.text.length>28?'…':'')+'」';
+    return '第 '+qid+' 题选了“以上都不像”';
+  }
+  const o = q.opts.filter(function(x){return x.k===a.key;})[0];
+  return '第 '+qid+' 题选「'+o.t+'」';
+}
+function firstAny(list){ for(let i=0;i<list.length;i++){ if(answers[list[i]]) return list[i]; } return list[0]; }
+
+/* ============ 结果 ============ */
+function renderResult(){
+  const R = compute();
+  const top = R.top, t1 = top[0], t2 = top[1], t3 = top[2];
+  const key = t1+"|"+t2;
+  const per = PERSONA[key] || [ "一个「"+t1+"」型的人", [t1,t2,D[t1].short] ];
+  const d1 = D[t1], d2 = D[t2];
+  const bat = battery();
+  const sd = seedOf();
+  const f1 = FIG[t1][sd % FIG[t1].length], f2 = FIG[t2][Math.floor(sd/5) % FIG[t2].length];
+  const tags = per[1].map(function(x){return '<span class="tag">'+esc(x)+'</span>';}).join("");
+  const bar = function(v){ const n=Math.round(v); return "▮".repeat(n)+"▯".repeat(Math.max(0,10-n)); };
+
+  let h = '<div class="fade">';
+  h += '<div class="hero">';
+  h += '<p class="kicker">你的天赋使用说明书</p>';
+  h += '<p class="figline">你的“历史同款”，大概是这两位——</p>';
+  h += '<div class="persona-fig">「'+f1+' × '+f2+'」</div>';
+  h += '<h1>'+esc(per[0])+'</h1>';
+  h += '<div class="pill-row">'+tags+'</div>';
+  h += '<p class="lead">'+esc(d1.desc)+'</p>';
+  h += '</div>';
+  h += '<div class="divider"></div>';
+
+  // 1
+  h += '<div class="sec"><h2>1. 一句话先说你</h2>'+
+    '<p>你身上最明显的是 <b>'+t1+'</b>（'+R.scores[t1].toFixed(1)+' 分），其次是 <b>'+t2+'</b>（'+R.scores[t2].toFixed(1)+' 分）。'+esc(d1.desc)+'</p>'+
+    '<p>'+esc(d1.ext)+'</p></div>';
+
+  // 2
+  h += '<div class="sec"><h2>2. 你身上最明显的 3 个点</h2>'+
+    '<table><thead><tr><th>特质</th><th>你的证据</th><th>如果成立，你很可能也……</th></tr></thead><tbody>';
+  const pool = [[8,11,9,1,13],[1,4,2,7,10],[5,6,12,3,2]];
+  [[d1,t1],[d2,t2],[D[t3],t3]].forEach(function(pair, idx){
+    const d = pair[0];
+    const e = firstAny(pool[idx]);
+    h += '<tr><td><b>'+esc(d.short)+'</b></td><td><span class="quote">'+esc(ev(e))+'</span></td><td>'+esc(d.ext)+'</td></tr>';
+  });
+  h += '</tbody></table></div>';
+
+  // 3
+  h += '<div class="sec"><h2>3. 隐藏天赋雷达（6 维，1–10 分）</h2>';
+  h += radarSVG(R.scores);
+  h += '<div class="bars">';
+  DIMS.forEach(function(d){
+    const v = R.scores[d], w = Math.round(v/10*100), star = d===t1 ? ' top' : '';
+    h += '<div class="brow'+star+'"><span class="bn">'+d+(d===t1?' <em>最强</em>':'')+'</span><span class="bbar"><i style="width:'+w+'%"></i></span><span class="bv">'+v.toFixed(1)+'</span></div>';
+  });
+  h += '</div>';
+  h += '<p class="muted small">最高的那项（'+t1+'）是你的武器；最低的那项不是缺点——只是别在这上面跟人硬拼。</p></div>';
+
+  // 4
+  h += '<div class="sec"><h2>4. 别人容易误会你的地方</h2>'+
+    '<table><thead><tr><th>别人可能说你</th><th>其实你是</th><th>在哪种场合是优势</th><th>在哪种环境会难受</th></tr></thead><tbody>'+
+    '<tr><td>'+esc(d1.say)+'</td><td>'+esc(d1.truth)+'</td><td>'+esc(d1.good)+'</td><td>'+esc(d1.bad)+'</td></tr>'+
+    '<tr><td>'+esc(d2.say)+'</td><td>'+esc(d2.truth)+'</td><td>'+esc(d2.good)+'</td><td>'+esc(d2.bad)+'</td></tr>'+
+    '</tbody></table></div>';
+
+  // 5
+  h += '<div class="sec"><h2>5. 你的电量说明书</h2>'+
+    '<p>🔋 <b>充电：</b>'+esc(d1.heal)+'；'+esc(d2.heal)+'</p>'+
+    '<p>🪫 <b>掉电：</b>'+esc(d1.drain)+'；'+esc(d2.drain)+'</p>'+
+    '<p>⏱ <b>节奏：</b>'+esc(d1.rhythm)+'</p></div>';
+
+  // 6
+  h += '<div class="sec"><h2>6. 你适合往哪走</h2>'+
+    '<table><thead><tr><th>方向</th><th>为什么是你</th><th>可以先做的第一步</th></tr></thead><tbody>'+
+    '<tr><td><b>'+esc(d1.t1.n)+'</b></td><td>'+esc(d1.t1.why)+'</td><td>'+esc(d1.t1.first)+'</td></tr>'+
+    '<tr><td><b>'+esc(d2.t1.n)+'</b></td><td>'+esc(d2.t1.why)+'</td><td>'+esc(d2.t1.first)+'</td></tr>'+
+    '<tr><td><b>'+esc(d1.t2.n)+'</b></td><td>'+esc(d1.t2.why)+'</td><td>'+esc(d1.t2.first)+'</td></tr>'+
+    '</tbody></table></div>';
+
+  // 7 · 附赠趣味标签
+  const an = animalTag(), tt = tempTag();
+  h += '<div class="sec"><h2>🎁 附赠：你的三个趣味标签</h2>'+
+    '<div class="fungrid">'+
+    '<div class="fun"><div class="fi">🐾 动物人格</div><b>'+esc(an.e)+' '+esc(an.name)+'</b><p>'+esc(an.text)+'</p></div>'+
+    '<div class="fun"><div class="fi">🔋 社交电量</div><b>'+bat.ico+' '+esc(bat.name)+'</b><p>'+esc(bat.text)+'</p></div>'+
+    '<div class="fun"><div class="fi">🌡️ 浓淡属性</div><b>'+esc(tt.name)+'</b><p>'+esc(tt.text)+'</p></div>'+
+    '</div>'+
+    '<p class="muted small">三个小标签都来自你的选项，纯属好玩，别当真——截图发给朋友刚好。</p></div>';
+
+  h += '<div class="footnote">文中人物只是趣味类比，不代表你本人，也不是说你跟他们一样厉害。本报告基于 13 道选择题（12 题测评 + 1 题趣味）按规则生成，置信度：中；仅供娱乐与自我成长参考，不构成心理 / 医学诊断。想更细一点？点下面“复制答案 + 提示词”，贴给任意大模型再跑一版。</div>';
+  h += '<div class="actions no-print">'+
+    '<button class="btn btn-primary" id="copyAll">复制答案 + 提示词（去大模型精修）</button>'+
+    '<button class="btn btn-ghost" id="printBtn">打印 / 存 PDF</button>'+
+    '<button class="btn btn-ghost" id="again">重新测一次</button>'+
+    '</div></div>';
+
+  app.innerHTML = h;
+  window.scrollTo(0,0);
+
+  $("#copyAll").onclick = function(){
+    let t = "我的《隐藏天赋测评》答案：\n";
+    QS.forEach(function(q){
+      const a = answers[q.id]; if(!a) return;
+      if(a.key==="E") t += "第 "+q.id+" 题："+(a.text||"以上都不像")+"\n";
+      else t += "第 "+q.id+" 题："+a.key+" "+a.text+"\n";
+    });
+    t += "\n请按下面要求为我写一份《天赋使用说明书》（中文，轻松点、口语化、通俗易懂）：\n"+
+      "你是隐藏天赋测评分析师。只根据我的答案，写 800–1200 字，6 段结构：1 一句话先说我 2 我身上最明显的 3 个点 3 六维天赋雷达(语言表达/逻辑拆解/共情洞察/创造想象/执行落地/审美氛围，各 1–10 分，至少 2 维 ≤6) 4 别人容易误会我的地方 5 我的电量说明书 6 我适合往哪走（各配一个可以马上做的第一步）。最后另加一小段「附赠：我的三个趣味标签」：动物人格 / 社交电量 / 浓淡属性，各配一句话。\n"+
+      "硬规则：每条结论必须引用我的第 N 题答案作证据；禁止“你有时外向有时内向”这类对谁都能用的空话；禁止诊断、命理、前世、运势、最准等字样；不写“未来30天实验”和“怎么跟我相处”；正文每段不超过 4 行；结尾注明“仅供娱乐与自我成长参考，不构成心理/医学诊断”。";
+    copyText(t);
+  };
+  $("#printBtn").onclick = function(){ window.print(); };
+  $("#again").onclick = function(){ Object.keys(answers).forEach(function(k){delete answers[k];}); step=0; renderIntro(); };
+}
+
+function copyText(t){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(function(){toast("已复制，去任意大模型粘贴即可");}, function(){fallbackCopy(t);});
+  } else { fallbackCopy(t); }
+}
+function fallbackCopy(t){
+  const ta = document.createElement("textarea"); ta.value = t; ta.style.position="fixed"; ta.style.opacity="0";
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); toast("已复制"); }catch(e){ toast("复制失败，请手动选择"); }
+  document.body.removeChild(ta);
+}
+
+renderIntro();
+})();
+</script>
+</body>
+</html>
