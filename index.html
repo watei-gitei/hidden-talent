@@ -18,6 +18,7 @@
       radial-gradient(900px 500px at -10% 20%, rgba(255,122,89,.14), transparent 60%),
       var(--paper);
     color:var(--ink); line-height:1.7; -webkit-font-smoothing:antialiased; min-height:100vh;
+    -webkit-tap-highlight-color:transparent; -webkit-text-size-adjust:100%;
   }
   .wrap{max-width:720px;margin:0 auto;padding:26px 16px 70px}
   .card{
@@ -27,7 +28,7 @@
   .fade{animation:fade .3s ease both}
   @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
   .kicker{font-size:12px;letter-spacing:.14em;color:var(--accent);font-weight:700;margin:0 0 10px;text-transform:uppercase}
-  h1{font-size:30px;line-height:1.28;margin:0 0 10px;letter-spacing:-.5px}
+  h1{font-size:clamp(24px,6.5vw,30px);line-height:1.28;margin:0 0 10px;letter-spacing:-.5px}
   h2{font-size:19px;margin:0 0 12px;letter-spacing:-.2px}
   p{margin:8px 0}
   .muted{color:var(--muted)}
@@ -35,7 +36,7 @@
   .btn{
     display:inline-flex;align-items:center;justify-content:center;gap:8px;
     border:none;border-radius:14px;padding:14px 22px;font-size:16px;font-weight:600;
-    cursor:pointer;transition:.18s;font-family:inherit;
+    cursor:pointer;transition:.18s;font-family:inherit;min-height:48px;touch-action:manipulation;
   }
   .btn-primary{background:linear-gradient(135deg,var(--accent),#8e6bff);color:#fff;box-shadow:0 10px 24px rgba(109,74,255,.3)}
   .btn-primary:hover{transform:translateY(-1px)}
@@ -51,7 +52,7 @@
   .opt{
     display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;background:#fff;
     border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;font-size:16px;margin:10px 0;
-    cursor:pointer;transition:.15s;font-family:inherit;color:var(--ink);line-height:1.5;
+    cursor:pointer;transition:.15s;font-family:inherit;color:var(--ink);line-height:1.5;min-height:54px;touch-action:manipulation;
   }
   .opt:hover{border-color:var(--accent);background:#faf7ff;transform:translateY(-1px)}
   .opt .k{
@@ -81,9 +82,16 @@
   th{font-size:12.5px;color:var(--muted);font-weight:700;white-space:nowrap}
   td b{font-weight:700}
   .quote{color:#4b3fa6;background:#f5f2ff;border-radius:6px;padding:1px 6px}
+  .rline{display:inline-block;margin-top:4px;color:#3b3648;font-size:14px}
+  .anslist{margin:6px 0}
+  .ansrow{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+  .ansrow:last-child{border-bottom:none}
+  .ansrow .an{flex:none;width:26px;height:26px;border-radius:50%;background:#f1ecff;color:var(--accent);font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+  .ansrow b{font-size:14.5px;display:block}
+  .ansrow p{font-size:13px;color:var(--muted);margin:2px 0 0;line-height:1.55}
   .sec{margin-top:30px}
   .hero{text-align:left}
-  .hero h1{font-size:34px;margin:2px 0 6px}
+  .hero h1{font-size:clamp(27px,7.6vw,34px);margin:2px 0 6px}
   .hero .lead{font-size:16px;color:#3b3648;margin-top:12px}
   .divider{height:1px;background:var(--line);margin:22px 0}
   .figline{font-size:13px;color:var(--muted);margin:2px 0 0}
@@ -102,19 +110,28 @@
   .fun .fi{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.02em}
   .fun b{display:block;font-size:15.5px;margin:5px 0 4px;letter-spacing:-.2px}
   .fun p{font-size:12.5px;color:var(--muted);margin:0;line-height:1.6}
-  @media (max-width:560px){.fungrid{grid-template-columns:1fr}}
+
   @media print{
     body{background:#fff}
     .no-print{display:none !important}
     .card{box-shadow:none;border:none;padding:0}
   }
-  @media (max-width:480px){
-    .card{padding:24px 18px;border-radius:20px}
-    h1{font-size:26px}
-    .hero h1{font-size:29px}
-    .qtitle{font-size:20px}
+  @media (max-width:560px){
+    .wrap{padding:16px 10px 56px}
+    .card{padding:22px 16px;border-radius:20px}
+    .qtitle{font-size:19.5px}
     .opt{font-size:15.5px;padding:13px 14px}
-    table{font-size:13.5px}
+    .btn{padding:13px 18px;font-size:15.5px}
+    .fungrid{grid-template-columns:1fr}
+    table{font-size:14px}
+    /* 表格在手机上一律变卡片，不横向滚动、不挤 */
+    table.cards{border-collapse:separate}
+    table.cards thead{display:none}
+    table.cards tr{display:block;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0;background:#fcfbf8}
+    table.cards td{display:block;border:none;padding:3px 0}
+    table.cards td::before{content:attr(data-label);display:block;font-size:11.5px;color:var(--muted);font-weight:700;margin-bottom:1px}
+    .battery{font-size:14px}
+    .radar{width:100%;max-width:320px;height:auto}
   }
 </style>
 </head>
@@ -128,82 +145,82 @@
 /* ============ 题目（v0.2：全部 A–D 选择，E = 自己写，选填） ============ */
 const QS = [
   {id:1,title:"周五晚上突然空出 4 小时，没人找你，你最想干的是？",opts:[
-    {k:"A",t:"研究一个“没什么用”的东西",w:{"逻辑拆解":2,"创造想象":2}},
-    {k:"B",t:"找朋友吃饭 / 聊天",w:{"共情洞察":2,"语言表达":1}},
-    {k:"C",t:"把攒着的内容一口气看完",w:{"创造想象":1,"审美氛围":1}},
-    {k:"D",t:"收拾房间 / 把这周的事理一理",w:{"执行落地":2}}
+    {k:"A",t:"研究一个“没什么用”的东西",w:{"逻辑拆解":2,"创造想象":2},r:"你的快乐来自“搞明白”本身，不靠它有没有用。"},
+    {k:"B",t:"找朋友吃饭 / 聊天",w:{"共情洞察":2,"语言表达":1},r:"你的电量是聊出来的：见对人，比一个人歇着更回血。"},
+    {k:"C",t:"把攒着的内容一口气看完",w:{"创造想象":1,"审美氛围":1},r:"你享受“一口气看完”的爽感——输入本身就在给你充电。"},
+    {k:"D",t:"收拾房间 / 把这周的事理一理",w:{"执行落地":2},r:"你放松的方式是把乱的弄整齐，秩序感让你踏实。"}
   ]},
   {id:2,title:"16 岁以前，哪件事没人催你也能做很久？",opts:[
-    {k:"A",t:"画画、写东西、编故事",w:{"创造想象":2,"审美氛围":1}},
-    {k:"B",t:"拆东西、拼装、琢磨原理",w:{"逻辑拆解":2}},
-    {k:"C",t:"张罗人一起玩、当中间人",w:{"共情洞察":2,"语言表达":1}},
-    {k:"D",t:"整理、收集、把一件小事做到完美",w:{"执行落地":2,"审美氛围":1}}
+    {k:"A",t:"画画、写东西、编故事",w:{"创造想象":2,"审美氛围":1},r:"小时候没人催也能写写画画——“造东西”是你自带的手艺。"},
+    {k:"B",t:"拆东西、拼装、琢磨原理",w:{"逻辑拆解":2},r:"拆开看看它怎么转的——你的好奇心是动手型的。"},
+    {k:"C",t:"张罗人一起玩、当中间人",w:{"共情洞察":2,"语言表达":1},r:"你从小就爱把人凑到一块儿，组织欲是天生的。"},
+    {k:"D",t:"整理、收集、把小事做到完美",w:{"执行落地":2,"审美氛围":1},r:"收集、整理、做到完美——你从小就是个“细节控”。"}
   ]},
   {id:3,title:"别人最常说你“太 ______”？",opts:[
-    {k:"A",t:"太敏感、想太多",w:{"共情洞察":2}},
-    {k:"B",t:"太较真、认死理",w:{"逻辑拆解":2}},
-    {k:"C",t:"太能想、不落地",w:{"创造想象":2}},
-    {k:"D",t:"太要强、太拼",w:{"执行落地":2}}
+    {k:"A",t:"太敏感、想太多",w:{"共情洞察":2},r:"别人一句语气你就能听出不对劲——敏感不是毛病，是雷达在加班。"},
+    {k:"B",t:"太较真、认死理",w:{"逻辑拆解":2},r:"你总想追问“为什么”，别人答不上来你就难受——你在求一个说得通的答案。"},
+    {k:"C",t:"太能想、不落地",w:{"创造想象":2},r:"你脑子里总在开脑洞，别人只看到结果，没看到你在脑海里演了多少遍。"},
+    {k:"D",t:"太要强、太拼",w:{"执行落地":2},r:"你给自己定的标准比谁都高，别人劝你歇歇，你反而更想做完。"}
   ]},
   {id:4,title:"哪件事别人觉得难，你觉得“这还要学吗”？",opts:[
-    {k:"A",t:"把一件事讲明白",w:{"语言表达":2}},
-    {k:"B",t:"把一团乱的事理清楚",w:{"逻辑拆解":2}},
-    {k:"C",t:"看懂别人的心情、把人劝好",w:{"共情洞察":2}},
-    {k:"D",t:"想出新点子 / 做出好看的东西",w:{"创造想象":2,"审美氛围":1}}
+    {k:"A",t:"把一件事讲明白",w:{"语言表达":2},r:"别人绕三圈还说不清，你几句话就捋顺了——这是表达天赋。"},
+    {k:"B",t:"把一团乱的事理清楚",w:{"逻辑拆解":2},r:"越乱你越有兴致，像收拾一团毛线，你天生会找线头。"},
+    {k:"C",t:"看懂别人的心情、把人劝好",w:{"共情洞察":2},r:"谁心情不好你一眼就看出来，还知道怎么让他好受点。"},
+    {k:"D",t:"想出新点子 / 做出好看的东西",w:{"创造想象":2,"审美氛围":1},r:"别人发愁没想法，你随口就是一个——还会挑好不好看。"}
   ]},
   {id:5,title:"哪件事做完身体累，但精神特别亢奋？",opts:[
-    {k:"A",t:"写完一个东西，或把一件事讲明白了",w:{"语言表达":2,"创造想象":1}},
-    {k:"B",t:"解出一个难题，或搞懂一个原理",w:{"逻辑拆解":2}},
-    {k:"C",t:"帮朋友想通了，被人需要",w:{"共情洞察":2}},
-    {k:"D",t:"把一个东西做出来、把项目搞定",w:{"执行落地":2}}
+    {k:"A",t:"写完一个东西，或把一件事讲明白了",w:{"语言表达":2,"创造想象":1},r:"让你上瘾的是“讲明白那一刻”的爽感。"},
+    {k:"B",t:"解出一个难题，或搞懂一个原理",w:{"逻辑拆解":2},r:"让你亢奋的是“咔哒”一下想通的感觉。"},
+    {k:"C",t:"帮朋友想通了，被人需要",w:{"共情洞察":2},r:"让你回血的是“我被需要”——被人信任比什么都管用。"},
+    {k:"D",t:"把一个东西做出来、把项目搞定",w:{"执行落地":2},r:"让你上头的是“做出来”——看着东西成形，你最满足。"}
   ]},
   {id:6,title:"哪件事你做得还不错，但每次做完都被“抽干”？",opts:[
-    {k:"A",t:"应酬、饭局、跟不熟的人寒暄",w:{}},
-    {k:"B",t:"填表、核对、重复性的活",w:{}},
-    {k:"C",t:"一个人待很久、没人说话",w:{}},
-    {k:"D",t:"照别人的安排做、没一点发挥空间",w:{}}
+    {k:"A",t:"应酬、饭局、跟不熟的人寒暄",w:{},r:"耗你的不是人，是“不熟还要营业”——你的社交得省着用。"},
+    {k:"B",t:"填表、核对、重复性的活",w:{},r:"重复性工作会让你大脑生锈——不是懒，是脑子在抗议。"},
+    {k:"C",t:"一个人待很久、没人说话",w:{},r:"完全没人说话你会憋坏——你需要的是“有人接着你的话”。"},
+    {k:"D",t:"照别人的安排做、没一点发挥空间",w:{},r:"让你难受的不是累，是“我说了不算”——你需要一点自己的余地。"}
   ]},
   {id:7,title:"你曾经特别羡慕 / 嫉妒过谁？最羡慕他哪一点？",opts:[
-    {k:"A",t:"会说话、能把人打动",w:{"语言表达":2}},
-    {k:"B",t:"脑子快、一眼看穿问题",w:{"逻辑拆解":2}},
-    {k:"C",t:"很懂人、让人相处起来很舒服",w:{"共情洞察":2}},
-    {k:"D",t:"敢想敢做、点子特别多",w:{"创造想象":2,"执行落地":1}}
+    {k:"A",t:"会说话、能把人打动",w:{"语言表达":2},r:"你羡慕的是“一句话说到人心坎里”的本事。"},
+    {k:"B",t:"脑子快、一眼看穿问题",w:{"逻辑拆解":2},r:"你羡慕的是“一眼看穿”的脑子——你正在练自己的判断力。"},
+    {k:"C",t:"很懂人、让人相处起来很舒服",w:{"共情洞察":2},r:"你羡慕的是“让人舒服”的能力——你其实也在往那个方向长。"},
+    {k:"D",t:"敢想敢做、点子特别多",w:{"创造想象":2,"执行落地":1},r:"你羡慕的是“说干就干”的胆量——点子你也不缺，你想更敢一点。"}
   ]},
   {id:8,title:"在群里或工作中，你通常自动承担什么角色？",opts:[
-    {k:"A",t:"出主意",w:{"创造想象":2,"语言表达":1}},
-    {k:"B",t:"收尾、把事情落地",w:{"执行落地":2}},
-    {k:"C",t:"调停关系、当和事佬",w:{"共情洞察":2,"语言表达":1}},
-    {k:"D",t:"看全局、找漏洞",w:{"逻辑拆解":2}}
+    {k:"A",t:"出主意",w:{"创造想象":2,"语言表达":1},r:"一进群你就自动切到“出主意”模式，你不说话大家可能缺个方向。"},
+    {k:"B",t:"收尾、把事情落地",w:{"执行落地":2},r:"一进群你就自动变成“把事情收完”的人，团队里这种角色最稀缺。"},
+    {k:"C",t:"调停关系、当和事佬",w:{"共情洞察":2,"语言表达":1},r:"一有火药味你就自动站到中间——你见不得大家别扭。"},
+    {k:"D",t:"看全局、找漏洞",w:{"逻辑拆解":2},r:"你习惯先退后一步看全局，哪里不对你总是先发现。"}
   ]},
   {id:9,title:"拿到一个新任务，你的第一反应是？",opts:[
-    {k:"A",t:"先做再说",w:{"执行落地":2}},
-    {k:"B",t:"先查资料、搞懂原理",w:{"逻辑拆解":2}},
-    {k:"C",t:"先问人、问问大家怎么想",w:{"共情洞察":2}},
-    {k:"D",t:"先画框架、列步骤",w:{"逻辑拆解":1,"创造想象":1}}
+    {k:"A",t:"先做再说",w:{"执行落地":2},r:"你的安全感来自“先动起来”，边做边改。"},
+    {k:"B",t:"先查资料、搞懂原理",w:{"逻辑拆解":2},r:"搞懂了才动手，你受不了“不知道为什么”的感觉。"},
+    {k:"C",t:"先问人、问问大家怎么想",w:{"共情洞察":2},r:"你相信“问一句少走弯路”，也乐意跟人把事儿对齐。"},
+    {k:"D",t:"先画框架、列步骤",w:{"逻辑拆解":1,"创造想象":1},r:"没框架你就不安心——先想清楚再干是你的习惯。"}
   ]},
   {id:10,title:"什么环境最容易让你“没电”？",opts:[
-    {k:"A",t:"太吵、人太多",w:{"共情洞察":1,"审美氛围":1}},
-    {k:"B",t:"天天重复、一点变化都没有",w:{"创造想象":2}},
-    {k:"C",t:"被管着、什么都要按规矩来",w:{"创造想象":1,"执行落地":1}},
-    {k:"D",t:"要一直应付人际、看人脸色",w:{"逻辑拆解":1}}
+    {k:"A",t:"太吵、人太多",w:{"共情洞察":1,"审美氛围":1},r:"人一多你就想撤——你累的是心，不是身体。"},
+    {k:"B",t:"天天重复、一点变化都没有",w:{"创造想象":2},r:"重复会让你整个人蔫掉——你要的是“每天有点新鲜的”。"},
+    {k:"C",t:"被管着、什么都要按规矩来",w:{"创造想象":1,"执行落地":1},r:"被管太死你就憋得慌——给你一点拿主意的空间，你能做得好得多。"},
+    {k:"D",t:"要一直应付人际、看人脸色",w:{"逻辑拆解":1},r:"看人脸色最耗你——你更愿意把精力放在事情上，而不是人上。"}
   ]},
   {id:11,title:"什么反馈最能让你有动力？",opts:[
-    {k:"A",t:"别人夸我、认可我",w:{"共情洞察":1,"审美氛围":1}},
-    {k:"B",t:"数字 / 结果变好了",w:{"逻辑拆解":1,"执行落地":1}},
-    {k:"C",t:"我做的东西真的被人用上了",w:{"执行落地":2}},
-    {k:"D",t:"我感觉自己在变强",w:{"逻辑拆解":1,"创造想象":1}}
+    {k:"A",t:"别人夸我、认可我",w:{"共情洞察":1,"审美氛围":1},r:"一句真心夸赞能让你满血——认可对你很管用。"},
+    {k:"B",t:"数字 / 结果变好了",w:{"逻辑拆解":1,"执行落地":1},r:"数字变好最能治你的焦虑——你喜欢看得见的进步。"},
+    {k:"C",t:"我做的东西真的被人用上了",w:{"执行落地":2},r:"东西被人用上，比被夸一百句都管用——你要的是“真的有用”。"},
+    {k:"D",t:"我感觉自己在变强",w:{"逻辑拆解":1,"创造想象":1},r:"你在意的是自己有没有变强——别人怎么看，你没那么在意。"}
   ]},
   {id:12,title:"如果未来一年只能深入一件事，你会选？",opts:[
-    {k:"A",t:"学一门能直接变现的手艺",w:{"执行落地":2}},
-    {k:"B",t:"做一个自己的账号 / 内容",w:{"语言表达":2,"创造想象":1}},
-    {k:"C",t:"研究 AI、把技术底子补上",w:{"逻辑拆解":2}},
-    {k:"D",t:"做一个自己的小产品 / 接单赚外快",w:{"创造想象":1,"执行落地":1}}
+    {k:"A",t:"学一门能直接变现的手艺",w:{"执行落地":2},r:"你想先抓一个“能落地”的本事——实在，比啥都重要。"},
+    {k:"B",t:"做一个自己的账号 / 内容",w:{"语言表达":2,"创造想象":1},r:"你想有自己的“作品”——被看见这件事在叫你。"},
+    {k:"C",t:"研究 AI、把技术底子补上",w:{"逻辑拆解":2},r:"你选了“补技术”——你知道手里的牌越多，越不慌。"},
+    {k:"D",t:"做一个自己的小产品 / 接单赚外快",w:{"创造想象":1,"执行落地":1},r:"你想做出点能卖的东西——小而完整的交付最让你踏实。"}
   ]},
   {id:13,fun:true,title:"最后一题（纯好玩）：凭直觉，选一个最像你的",opts:[
-    {k:"A",t:"猫",w:{"审美氛围":2,"创造想象":1}},
-    {k:"B",t:"狗",w:{"共情洞察":2}},
-    {k:"C",t:"狐",w:{"逻辑拆解":2,"创造想象":1}},
-    {k:"D",t:"鲸",w:{"共情洞察":1,"逻辑拆解":1,"审美氛围":1}}
+    {k:"A",t:"猫",w:{"审美氛围":2,"创造想象":1},r:"外冷内热，自己的节奏最重要。"},
+    {k:"B",t:"狗",w:{"共情洞察":2},r:"场子靠你热起来，对朋友是真心的。"},
+    {k:"C",t:"狐",w:{"逻辑拆解":2,"创造想象":1},r:"反应快、机灵，别人还没想完你已经换招了。"},
+    {k:"D",t:"鲸",w:{"共情洞察":1,"逻辑拆解":1,"审美氛围":1},r:"安静、容量大，偶尔要浮上来透口气。"}
   ]}
 ];
 
@@ -427,6 +444,18 @@ function seedOf(){
   return n;
 }
 
+function bestFor(dim){
+  let best = null, bw = 0;
+  QS.forEach(function(q){
+    const a = answers[q.id]; if(!a) return;
+    if(a.key === "E"){ if(!best) best = q.id; return; }
+    const o = q.opts.filter(function(x){return x.k===a.key;})[0];
+    const w = o && o.w ? (o.w[dim]||0) : 0;
+    if(w > bw){ bw = w; best = q.id; }
+  });
+  return best || QS[0].id;
+}
+
 /* ============ 社交电量（蹭热点小彩蛋） ============ */
 function battery(){
   let s = 50;
@@ -546,12 +575,14 @@ function renderResult(){
 
   // 2
   h += '<div class="sec"><h2>2. 你身上最明显的 3 个点</h2>'+
-    '<table><thead><tr><th>特质</th><th>你的证据</th><th>如果成立，你很可能也……</th></tr></thead><tbody>';
-  const pool = [[8,11,9,1,13],[1,4,2,7,10],[5,6,12,3,2]];
-  [[d1,t1],[d2,t2],[D[t3],t3]].forEach(function(pair, idx){
-    const d = pair[0];
-    const e = firstAny(pool[idx]);
-    h += '<tr><td><b>'+esc(d.short)+'</b></td><td><span class="quote">'+esc(ev(e))+'</span></td><td>'+esc(d.ext)+'</td></tr>';
+    '<table class="cards"><thead><tr><th>特质</th><th>你的答案 + 我们读到什么</th><th>如果成立，你很可能也……</th></tr></thead><tbody>';
+  [[d1,t1],[d2,t2],[D[t3],t3]].forEach(function(pair){
+    const d = pair[0], dim = pair[1];
+    const qid = bestFor(dim), a = answers[qid] || {};
+    let read = "";
+    if(a.key === "E"){ read = a.text ? ("你写的是：「"+esc(a.text)+"」") : "你选了“都不太像”——不想被选项框住，本身也是一种答案。"; }
+    else { const q = QS.filter(function(x){return x.id===qid;})[0]; const o = q && q.opts.filter(function(x){return x.k===a.key;})[0]; read = o ? esc(o.r) : ""; }
+    h += '<tr><td data-label="特质"><b>'+esc(d.short)+'</b></td><td data-label="你的答案 + 我们读到什么"><span class="quote">'+esc(ev(qid))+'</span><br><span class="rline">'+read+'</span></td><td data-label="如果成立，你很可能也……">'+esc(d.ext)+'</td></tr>';
   });
   h += '</tbody></table></div>';
 
@@ -568,9 +599,9 @@ function renderResult(){
 
   // 4
   h += '<div class="sec"><h2>4. 别人容易误会你的地方</h2>'+
-    '<table><thead><tr><th>别人可能说你</th><th>其实你是</th><th>在哪种场合是优势</th><th>在哪种环境会难受</th></tr></thead><tbody>'+
-    '<tr><td>'+esc(d1.say)+'</td><td>'+esc(d1.truth)+'</td><td>'+esc(d1.good)+'</td><td>'+esc(d1.bad)+'</td></tr>'+
-    '<tr><td>'+esc(d2.say)+'</td><td>'+esc(d2.truth)+'</td><td>'+esc(d2.good)+'</td><td>'+esc(d2.bad)+'</td></tr>'+
+    '<table class="cards"><thead><tr><th>别人可能说你</th><th>其实你是</th><th>在哪种场合是优势</th><th>在哪种环境会难受</th></tr></thead><tbody>'+
+    '<tr><td data-label="别人可能说你">'+esc(d1.say)+'</td><td data-label="其实你是">'+esc(d1.truth)+'</td><td data-label="在哪种场合是优势">'+esc(d1.good)+'</td><td data-label="在哪种环境会难受">'+esc(d1.bad)+'</td></tr>'+
+    '<tr><td data-label="别人可能说你">'+esc(d2.say)+'</td><td data-label="其实你是">'+esc(d2.truth)+'</td><td data-label="在哪种场合是优势">'+esc(d2.good)+'</td><td data-label="在哪种环境会难受">'+esc(d2.bad)+'</td></tr>'+
     '</tbody></table></div>';
 
   // 5
@@ -581,13 +612,24 @@ function renderResult(){
 
   // 6
   h += '<div class="sec"><h2>6. 你适合往哪走</h2>'+
-    '<table><thead><tr><th>方向</th><th>为什么是你</th><th>可以先做的第一步</th></tr></thead><tbody>'+
-    '<tr><td><b>'+esc(d1.t1.n)+'</b></td><td>'+esc(d1.t1.why)+'</td><td>'+esc(d1.t1.first)+'</td></tr>'+
-    '<tr><td><b>'+esc(d2.t1.n)+'</b></td><td>'+esc(d2.t1.why)+'</td><td>'+esc(d2.t1.first)+'</td></tr>'+
-    '<tr><td><b>'+esc(d1.t2.n)+'</b></td><td>'+esc(d1.t2.why)+'</td><td>'+esc(d1.t2.first)+'</td></tr>'+
+    '<table class="cards"><thead><tr><th>方向</th><th>为什么是你</th><th>可以先做的第一步</th></tr></thead><tbody>'+
+    '<tr><td data-label="方向"><b>'+esc(d1.t1.n)+'</b></td><td data-label="为什么是你">'+esc(d1.t1.why)+'</td><td data-label="可以先做的第一步">'+esc(d1.t1.first)+'</td></tr>'+
+    '<tr><td data-label="方向"><b>'+esc(d2.t1.n)+'</b></td><td data-label="为什么是你">'+esc(d2.t1.why)+'</td><td data-label="可以先做的第一步">'+esc(d2.t1.first)+'</td></tr>'+
+    '<tr><td data-label="方向"><b>'+esc(d1.t2.n)+'</b></td><td data-label="为什么是你">'+esc(d1.t2.why)+'</td><td data-label="可以先做的第一步">'+esc(d1.t2.first)+'</td></tr>'+
     '</tbody></table></div>';
 
-  // 7 · 附赠趣味标签
+  // 7 · 你的每个选择在说什么
+  h += '<div class="sec"><h2>7. 你的 12 个选择在说什么</h2><div class="anslist">';
+  QS.forEach(function(q){
+    const a = answers[q.id]; if(!a) return;
+    let label, read;
+    if(a.key === "E"){ label = a.text ? ("自己写：" + a.text) : "以上都不太像我"; read = a.text ? "这是你自己补的一句——比选项更贴近你。" : "四个都不像你——你不想被框住，这本身也是一种答案。"; }
+    else { const o = q.opts.filter(function(x){return x.k===a.key;})[0]; label = o.t; read = o.r || ""; }
+    h += '<div class="ansrow"><span class="an">'+q.id+'</span><div><b>'+esc(label)+'</b><p>'+esc(read)+'</p></div></div>';
+  });
+  h += '</div></div>';
+
+  // 8 · 附赠趣味标签
   const an = animalTag(), tt = tempTag();
   h += '<div class="sec"><h2>🎁 附赠：你的三个趣味标签</h2>'+
     '<div class="fungrid">'+
@@ -597,7 +639,7 @@ function renderResult(){
     '</div>'+
     '<p class="muted small">三个小标签都来自你的选项，纯属好玩，别当真——截图发给朋友刚好。</p></div>';
 
-  h += '<div class="footnote">文中人物只是趣味类比，不代表你本人，也不是说你跟他们一样厉害。本报告基于 13 道选择题（12 题测评 + 1 题趣味）按规则生成，置信度：中；仅供娱乐与自我成长参考，不构成心理 / 医学诊断。想更细一点？点下面“复制答案 + 提示词”，贴给任意大模型再跑一版。</div>';
+  h += '<div class="footnote"><b>v0.7</b> ｜ 文中人物只是趣味类比，不代表你本人，也不是说你跟他们一样厉害。本报告基于 13 道选择题（12 题测评 + 1 题趣味）按规则生成，置信度：中；仅供娱乐与自我成长参考，不构成心理 / 医学诊断。想更细一点？点下面“复制答案 + 提示词”，贴给任意大模型再跑一版。</div>';
   h += '<div class="actions no-print">'+
     '<button class="btn btn-primary" id="copyAll">复制答案 + 提示词（去大模型精修）</button>'+
     '<button class="btn btn-ghost" id="printBtn">打印 / 存 PDF</button>'+
@@ -615,7 +657,7 @@ function renderResult(){
       else t += "第 "+q.id+" 题："+a.key+" "+a.text+"\n";
     });
     t += "\n请按下面要求为我写一份《天赋使用说明书》（中文，轻松点、口语化、通俗易懂）：\n"+
-      "你是隐藏天赋测评分析师。只根据我的答案，写 800–1200 字，6 段结构：1 一句话先说我 2 我身上最明显的 3 个点 3 六维天赋雷达(语言表达/逻辑拆解/共情洞察/创造想象/执行落地/审美氛围，各 1–10 分，至少 2 维 ≤6) 4 别人容易误会我的地方 5 我的电量说明书 6 我适合往哪走（各配一个可以马上做的第一步）。最后另加一小段「附赠：我的三个趣味标签」：动物人格 / 社交电量 / 浓淡属性，各配一句话。\n"+
+      "你是隐藏天赋测评分析师。只根据我的答案，写 800–1200 字，6 段结构：1 一句话先说我 2 我身上最明显的 3 个点 3 六维天赋雷达(语言表达/逻辑拆解/共情洞察/创造想象/执行落地/审美氛围，各 1–10 分，至少 2 维 ≤6) 4 别人容易误会我的地方 5 我的电量说明书 6 我适合往哪走（各配一个可以马上做的第一步）。再加两段：①「我的 12 个选择在说什么」——逐条解读我每道题的选项（一句一条）；②「附赠：我的三个趣味标签」：动物人格 / 社交电量 / 浓淡属性，各配一句话。\n"+
       "硬规则：每条结论必须引用我的第 N 题答案作证据；禁止“你有时外向有时内向”这类对谁都能用的空话；禁止诊断、命理、前世、运势、最准等字样；不写“未来30天实验”和“怎么跟我相处”；正文每段不超过 4 行；结尾注明“仅供娱乐与自我成长参考，不构成心理/医学诊断”。";
     copyText(t);
   };
