@@ -84,7 +84,7 @@
   .quote{color:#4b3fa6;background:#f5f2ff;border-radius:6px;padding:1px 6px}
   .rline{display:inline-block;margin-top:4px;color:#3b3648;font-size:14px}
   .sec{margin-top:30px}
-  .hero{text-align:left}
+  .hero{text-align:left;position:relative;padding-right:120px}
   .hero h1{font-size:clamp(27px,7.6vw,34px);margin:2px 0 6px}
   .hero .lead{font-size:16px;color:#3b3648;margin-top:12px}
   .divider{height:1px;background:var(--line);margin:22px 0}
@@ -104,6 +104,36 @@
   .fun .fi{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.02em}
   .fun b{display:block;font-size:15.5px;margin:5px 0 4px;letter-spacing:-.2px}
   .fun p{font-size:12.5px;color:var(--muted);margin:0;line-height:1.6}
+
+
+  /* ===== v1.0 右上角动画形象（按最强维度不同 → 不同 emoji + 配色 + 动画）===== */
+  .hero-mascot{position:absolute;top:-8px;right:-6px;width:126px;height:126px;pointer-events:none;z-index:2}
+  .mascot{position:absolute;top:0;right:0;width:86px;height:86px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 26px rgba(30,20,80,.14);animation:float 3.4s ease-in-out infinite}
+  .mascot .m-emoji{font-size:40px;line-height:1;display:block}
+  .mascot .ring{position:absolute;inset:-9px;border-radius:50%;border:2px dashed rgba(70,50,140,.18)}
+  .mascot-sub{position:absolute;left:12px;bottom:4px;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;background:#fff;border:1px solid var(--line);box-shadow:0 6px 14px rgba(30,20,80,.10);animation:float 2.7s ease-in-out infinite reverse}
+  .m-emp{background:radial-gradient(circle at 30% 28%,#ffe3eb,#ffc2d4)}
+  .m-emp .m-emoji{animation:beat 1.5s ease-in-out infinite}
+  .m-log{background:radial-gradient(circle at 30% 28%,#dfe9ff,#b7ccff)}
+  .m-log .m-emoji{animation:scan 2.4s ease-in-out infinite}
+  .m-log .ring{animation:spin 9s linear infinite}
+  .m-cre{background:radial-gradient(circle at 30% 28%,#fff1c9,#ffe08a)}
+  .m-cre .m-emoji{animation:glowp 2.1s ease-in-out infinite}
+  .m-cre .ring{animation:spin 7s linear infinite reverse}
+  .m-exe{background:radial-gradient(circle at 30% 28%,#ffe1cf,#ffbf9c)}
+  .m-exe .m-emoji{animation:launch 2.3s ease-in-out infinite}
+  .m-aes{background:radial-gradient(circle at 30% 28%,#efe0ff,#d2b8ff)}
+  .m-aes .m-emoji{animation:sway 2.9s ease-in-out infinite}
+  .m-lan{background:radial-gradient(circle at 30% 28%,#d9f6f0,#a9e8dd)}
+  .m-lan .m-emoji{animation:pop 1.9s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+  @keyframes beat{0%,100%{transform:scale(1)}25%{transform:scale(1.17)}40%{transform:scale(1)}62%{transform:scale(1.1)}}
+  @keyframes scan{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(15deg)}}
+  @keyframes glowp{0%,100%{transform:scale(1);filter:drop-shadow(0 0 0 rgba(255,190,0,0))}50%{transform:scale(1.09);filter:drop-shadow(0 0 12px rgba(255,190,0,.85))}}
+  @keyframes launch{0%,100%{transform:translateY(0) rotate(-5deg)}45%{transform:translateY(-10px) rotate(5deg)}}
+  @keyframes sway{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
+  @keyframes pop{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+  @keyframes spin{to{transform:rotate(360deg)}}
 
   @media print{
     body{background:#fff}
@@ -126,6 +156,11 @@
     table.cards td::before{content:attr(data-label);display:block;font-size:11.5px;color:var(--muted);font-weight:700;margin-bottom:1px}
     .battery{font-size:14px}
     .radar{width:100%;max-width:320px;height:auto}
+    .hero{padding-right:0}
+    .hero-mascot{position:static;width:auto;height:auto;display:flex;justify-content:flex-end;align-items:flex-start;margin:-4px 0 4px}
+    .mascot{position:relative;width:72px;height:72px}
+    .mascot .m-emoji{font-size:34px}
+    .mascot-sub{position:relative;left:auto;bottom:auto;width:40px;height:40px;font-size:19px;margin-left:-10px;margin-top:30px}
   }
 </style>
 </head>
@@ -315,6 +350,15 @@ const PERSONA = {
 "执行落地|审美氛围":["把日子过成作品的人",["讲究","能干","有品"]]
 };
 const DIMS = ["语言表达","逻辑拆解","共情洞察","创造想象","执行落地","审美氛围"];
+/* v1.0 动画形象：按最强维度决定 emoji + 配色 + 动画；副维用小白圆里的小 emoji */
+const MASCOT = {
+  "共情洞察":{c:"emp",e:"💗"},
+  "逻辑拆解":{c:"log",e:"🔍"},
+  "创造想象":{c:"cre",e:"💡"},
+  "执行落地":{c:"exe",e:"🚀"},
+  "审美氛围":{c:"aes",e:"🎨"},
+  "语言表达":{c:"lan",e:"💬"}
+};
 
 /* ============ 变体池（v0.8：让“电量说明书 / 往哪走”不再千人一面） ============ */
 const EXTRA = {
@@ -637,6 +681,8 @@ function renderResult(){
 
   let h = '<div class="fade">';
   h += '<div class="hero">';
+  const mc1 = MASCOT[t1], mc2 = MASCOT[t2];
+  h += '<div class="hero-mascot" aria-hidden="true"><div class="mascot m-'+mc1.c+'"><span class="m-emoji">'+mc1.e+'</span><i class="ring"></i></div><div class="mascot-sub">'+mc2.e+'</div></div>';
   h += '<p class="kicker">你的天赋使用说明书</p>';
   h += '<p class="figline">你的“历史同款”，大概是这两位——</p>';
   h += '<div class="persona-fig">「'+f1+' × '+f2+'」</div>';
@@ -710,7 +756,7 @@ function renderResult(){
     '</div>'+
     '<p class="muted small">三个小标签都来自你的选项，纯属好玩，别当真——截图发给朋友刚好。</p></div>';
 
-  h += '<div class="footnote"><b>v0.9</b> ｜ 文中人物只是趣味类比，不代表你本人，也不是说你跟他们一样厉害。本报告基于 13 道选择题（12 题测评 + 1 题趣味）按规则生成，置信度：中；仅供娱乐与自我成长参考，不构成心理 / 医学诊断。想更细一点？点下面“复制答案 + 提示词”，贴给任意大模型再跑一版。</div>';
+  h += '<div class="footnote"><b>v1.0</b> ｜ 文中人物只是趣味类比，不代表你本人，也不是说你跟他们一样厉害。本报告基于 13 道选择题（12 题测评 + 1 题趣味）按规则生成，置信度：中；仅供娱乐与自我成长参考，不构成心理 / 医学诊断。想更细一点？点下面“复制答案 + 提示词”，贴给任意大模型再跑一版。</div>';
   h += '<div class="actions no-print">'+
     '<button class="btn btn-primary" id="copyAll">复制答案 + 提示词（去大模型精修）</button>'+
     '<button class="btn btn-ghost" id="printBtn">打印 / 存 PDF</button>'+
