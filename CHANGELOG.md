@@ -4,9 +4,8 @@
 > 在线试玩：https://watei-gitei.github.io/hidden-talent/
 > 仓库：https://github.com/watei-gitei/hidden-talent
 >
-> **当前状态（2026-12-18 18:05）**：代码到 **v1.0**（本地 commit `1f0225d`）。
-> 远程仓库最新 = `e6c955a`（含 **v0.7** + ROADMAP），Pages 线上为 **v0.7**；
-> **v0.8 / v0.9 / v1.0 三个提交还在本地，`git push` 后上线**。
+> **当前状态（2026-12-18 18:00）**：**v1.0 已推送并上线**（最新 commit `9bb5be0`，Pages 部署 17:56:11 成功，用户确认动画形象显示正常）。
+> 线上试玩：https://watei-gitei.github.io/hidden-talent/
 
 | 版本 | 时间 | 改了什么 | 为什么改（反馈来源） |
 |---|---|---|---|
